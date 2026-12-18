@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIMPRIMA — Sistem Informasi Manajemen Puskesmas Integrasi Layanan Primer</title>
+  <meta name="description" content="SIMPRIMA: Sistem Informasi Manajemen Puskesmas Integrasi Layanan Primer" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SIMPRIMA" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 56,18 56,46 32,60 8,46 8,18' fill='%23059669'/%3E%3Crect x='27.5' y='18' width='9' height='28' rx='2.5' fill='%23ffffff'/%3E%3Crect x='18' y='27.5' width='28' height='9' rx='2.5' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    #app-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #f8fafc;
+    }
+    #app-frame.hide-gas-banner {
+      margin-top: -26px;
+      height: calc(100% + 26px);
+    }
+    #loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #065f46 0%, #0f766e 100%);
+      color: #ffffff;
+      z-index: 20;
+      transition: opacity 0.25s ease;
+    }
+    #loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3.5px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .sub {
+      font-size: 12px;
+      color: #a7f3d0;
+      text-align: center;
+      padding: 0 20px;
+    }
+    #setup-notice {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #f8fafc;
+      color: #0f172a;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 30;
+    }
+    .card {
+      max-width: 520px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    .card h1 { font-size: 17px; margin-bottom: 8px; color: #065f46; }
+    .card p { font-size: 13px; line-height: 1.6; color: #475569; margin-bottom: 10px; }
+    .card code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div class="brand">SIMPRIMA</div>
+    <div class="sub">Sistem Informasi Manajemen Puskesmas Integrasi Layanan Primer</div>
+  </div>
+
+  <div id="setup-notice">
+    <div class="card">
+      <h1>Konfigurasi URL Web App Diperlukan</h1>
+      <p>Buka file <code>index.html</code> ini dan ganti nilai <code>PASTE_URL_WEB_APP_GAS_DISINI</code> pada bagian <code>PUSKESMAS_ROUTES</code> dengan URL deployment Google Apps Script (<code>https://script.google.com/macros/s/.../exec</code>) milik Puskesmas.</p>
+      <p>Setelah itu, unggah ke Cloudflare Pages, Vercel, atau GitHub Pages dengan domain/subdomain pilihan Anda.</p>
+    </div>
+  </div>
+
+  <iframe id="app-frame" allow="camera; microphone; geolocation; clipboard-write; fullscreen" allowfullscreen></iframe>
+
+  <script>
+    (function () {
+      /**
+       * PANDUAN KONFIGURASI MULTI-PUSKESMAS:
+       * 1. Untuk 1 domain utama (mis. app.simprima.id), isi bagian 'default'.
+       * 2. Untuk banyak klien dalam 1 hosting:
+       *    - Via subdomain: 'pkm-harapan.simprima.id': 'https://script.google.com/macros/s/.../exec'
+       *    - Via parameter ?pkm=harapan: 'harapan': 'https://script.google.com/macros/s/.../exec'
+       */
+      // Set ke true untuk menyembunyikan bar abu-abu Google Apps Script di paling atas (akun Gmail gratis)
+      // Set ke false jika menggunakan akun Google Workspace berbayar (yang tidak punya bar abu-abu)
+      var HIDE_GAS_BANNER = true;
+
+      var PUSKESMAS_ROUTES = {
+        'default': 'https://script.google.com/macros/s/AKfycbxqyRgYw5H29zzQxBAhHINz0phzfeCW1008HFMlen17oEZfl6qqWLk3Bjwpm_ZUkDM/exec'
+        // Contoh multi-klien:
+        // 'pkm-harapan.simprima.id': 'https://script.google.com/macros/s/AKfycb.../exec',
+        // 'harapan': 'https://script.google.com/macros/s/AKfycb.../exec'
+      };
+
+      var params = new URLSearchParams(window.location.search);
+      var pkmKey = (params.get('pkm') || '').trim().toLowerCase();
+      var hostKey = (window.location.hostname || '').trim().toLowerCase();
+      var targetBase = PUSKESMAS_ROUTES[hostKey] || (pkmKey && PUSKESMAS_ROUTES[pkmKey]) || PUSKESMAS_ROUTES['default'];
+
+      if (!targetBase || targetBase.indexOf('PASTE_URL_WEB_APP_GAS_DISINI') !== -1) {
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('setup-notice').style.display = 'flex';
+        return;
+      }
+
+      // Teruskan parameter absensi QR (?absen=...&tgl=...&jam=...&judul=...) jika ada
+      params.delete('pkm');
+      var qs = params.toString();
+      var finalUrl = qs ? (targetBase + (targetBase.indexOf('?') === -1 ? '?' : '&') + qs) : targetBase;
+
+      var frame = document.getElementById('app-frame');
+      if (HIDE_GAS_BANNER) frame.classList.add('hide-gas-banner');
+      var loader = document.getElementById('loader');
+      frame.onload = function () {
+        loader.classList.add('hidden');
+        setTimeout(function () { loader.style.display = 'none'; }, 300);
+      };
+      frame.src = finalUrl;
+    })();
+  </script>
+</body>
+</html>
