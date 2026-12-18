@@ -15,8 +15,9 @@
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
-      background-color: #f8fafc;
+      background-color: #065f46;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
     #app-frame {
@@ -25,6 +26,7 @@
       border: 0;
       display: block;
       background: #f8fafc;
+      margin-top: 0;
     }
     #app-frame.hide-gas-banner {
       margin-top: -26px;
@@ -127,7 +129,7 @@
        */
       // Set ke true untuk menyembunyikan bar abu-abu Google Apps Script di paling atas (akun Gmail gratis)
       // Set ke false jika menggunakan akun Google Workspace berbayar (yang tidak punya bar abu-abu)
-      var HIDE_GAS_BANNER = true;
+      var HIDE_GAS_BANNER = false;
 
       var PUSKESMAS_ROUTES = {
         'default': 'https://script.google.com/macros/s/AKfycbxqyRgYw5H29zzQxBAhHINz0phzfeCW1008HFMlen17oEZfl6qqWLk3Bjwpm_ZUkDM/exec'
